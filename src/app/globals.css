@@ -9,6 +9,8 @@
   --secondary: #f0eee8;
   --border: rgba(9, 11, 15, 0.12);
   --line: rgba(9, 11, 15, 0.12);
+  --font-geist-sans: "Geist", "Aptos", "Inter", "SF Pro Display", Arial, Helvetica, sans-serif;
+  --font-geist-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
 }
 
 @theme inline {
@@ -98,6 +100,7 @@ a {
   border: 1px solid var(--border);
   box-shadow: 0 24px 80px rgba(10, 12, 16, 0.06);
 }
+
 
 .ai-photo-grade {
   isolation: isolate;

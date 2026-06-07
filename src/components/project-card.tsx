@@ -9,7 +9,9 @@ export function ProjectCard({ project }: { project: Project }) {
   const play = (video: HTMLVideoElement | null) => {
     if (!video) return;
     video.currentTime = 0;
-    void video.play();
+    video.play().catch(() => {
+      // Hover exit can interrupt playback before the browser resolves play().
+    });
   };
 
   const pause = (video: HTMLVideoElement | null) => {

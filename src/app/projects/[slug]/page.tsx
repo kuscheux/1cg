@@ -88,7 +88,7 @@ export default async function ProjectDetailPage({
                 <p className="mt-4 text-xl leading-8 text-muted">{body}</p>
               </section>
             ))}
-            <section className="border-t border-border pt-7">
+            <section id="gallery" className="border-t border-border pt-7">
               <span className="font-mono text-xs text-muted">05</span>
               <h2 className="mt-3 text-4xl font-semibold tracking-[-0.055em]">Gallery</h2>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">

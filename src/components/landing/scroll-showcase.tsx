@@ -1,12 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FadeImage } from "@/components/fade-image";
+import { RealLocationsMap } from "@/components/real-locations-map";
 import type { Project } from "@/data/projects";
 
 const defaultVideo = "/videos/1cg-install-timeline.mp4";
+const heroScrollVideo = "/videos/1min.mp4";
+const experimentalTourVideo = "/videos/charlotte-short.mp4";
+const foundedYear = 2006;
+const currentYear = 2026;
+const yearSequence = Array.from(
+  { length: currentYear - foundedYear + 1 },
+  (_, index) => String((foundedYear + index) % 100).padStart(2, "0"),
+);
 
 function projectByName(projects: Project[], name: string) {
   return projects.find((project) => project.name === name) ?? projects[0];
@@ -90,7 +100,6 @@ function MediaFrame({
 
 function HeroScrollGrid({ projects }: { projects: Project[] }) {
   const [sectionRef, scrollProgress] = useScrollProgress<HTMLElement>(2);
-  const hero = projectByName(projects, "Charlotte Douglas International Airport");
   const sideFrames = [
     projectByName(projects, "22 Westedge"),
     projectByName(projects, "The Square at South End"),
@@ -98,7 +107,6 @@ function HeroScrollGrid({ projects }: { projects: Project[] }) {
     projectByName(projects, "Moxy Hotel"),
   ];
 
-  const textOpacity = Math.max(0, 1 - scrollProgress / 0.22);
   const imageProgress = Math.max(0, Math.min(1, (scrollProgress - 0.18) / 0.82));
   const centerWidth = 100 - imageProgress * 58;
   const centerHeight = 100 - imageProgress * 26;
@@ -108,6 +116,7 @@ function HeroScrollGrid({ projects }: { projects: Project[] }) {
   const gap = imageProgress * 16;
   const leftTranslate = -100 + imageProgress * 100;
   const rightTranslate = 100 - imageProgress * 100;
+  const yearProgress = Math.max(0, Math.min(1, scrollProgress / 0.36));
 
   return (
     <section ref={sectionRef} className="relative bg-background">
@@ -151,7 +160,7 @@ function HeroScrollGrid({ projects }: { projects: Project[] }) {
             >
               <video
                 className="ai-photo-video absolute inset-0 h-full w-full object-cover"
-                src={hero.video || defaultVideo}
+                src={heroScrollVideo}
                 autoPlay
                 muted
                 loop
@@ -160,19 +169,8 @@ function HeroScrollGrid({ projects }: { projects: Project[] }) {
               <div className="absolute inset-0 bg-black/30" />
               <div
                 className="absolute inset-0 flex items-end overflow-hidden"
-                style={{ opacity: textOpacity }}
               >
-                <h1 className="w-full px-4 pb-4 text-[24vw] font-semibold leading-[0.78] tracking-[-0.09em] text-white md:px-8 md:pb-7">
-                  {"1CG".split("").map((letter, index) => (
-                    <span
-                      key={letter}
-                      className="inline-block animate-[slideUp_0.8s_ease-out_forwards] opacity-0"
-                      style={{ animationDelay: `${index * 90}ms` }}
-                    >
-                      {letter}
-                    </span>
-                  ))}
-                </h1>
+                <YearRolodex progress={yearProgress} />
               </div>
               <div
                 className="absolute left-5 top-24 max-w-sm text-white md:left-8 md:top-28"
@@ -211,6 +209,37 @@ function HeroScrollGrid({ projects }: { projects: Project[] }) {
       </div>
       <div className="h-[200vh]" />
     </section>
+  );
+}
+
+function YearRolodex({ progress }: { progress: number }) {
+  const rowHeight = 0.82;
+  const translate = -progress * (yearSequence.length - 1) * rowHeight;
+
+  return (
+    <div className="w-full px-4 pb-4 md:px-8 md:pb-7">
+      <div className="flex items-end text-[23vw] font-semibold leading-[0.82] tracking-[-0.085em] text-white/82 md:text-[18vw]">
+        <span>20</span>
+        <div className="relative h-[0.82em] overflow-hidden">
+          <div
+            className="will-change-transform"
+            style={{
+              transform: `translate3d(0, ${translate}em, 0)`,
+              transition: "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            {yearSequence.map((year) => (
+              <span key={year} className="block h-[0.82em]">
+                {year}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-white/58">
+        Founded to now
+      </p>
+    </div>
   );
 }
 
@@ -262,11 +291,32 @@ function SlidingProof({ projects }: { projects: Project[] }) {
             className="absolute inset-0 flex items-center justify-center px-6 text-center"
             style={{ opacity: 1 - progress }}
           >
-            <h2 className="max-w-5xl text-[13vw] font-semibold leading-[0.88] tracking-[-0.085em] text-foreground md:text-[9vw]">
-              Shop control.
-              <br />
-              Field precision.
-            </h2>
+            <div>
+              <p className="mb-5 font-mono text-xs uppercase tracking-[0.14em] text-muted">
+                The Jumpshot
+              </p>
+              <h2 className="max-w-6xl text-[13vw] font-semibold leading-[0.82] tracking-[-0.085em] text-foreground md:text-[9vw]">
+                Stronger
+                <br />
+                Together.
+              </h2>
+              <div className="mx-auto mt-6 flex w-fit items-center gap-4 rounded-full border border-border bg-white/70 px-5 py-3 shadow-[0_18px_60px_rgba(9,11,15,0.08)] backdrop-blur-xl">
+                <span className="text-2xl font-semibold tracking-[-0.07em] text-foreground">
+                  1CG
+                </span>
+                <span className="h-5 w-px bg-border" />
+                <Image
+                  src="/logo/es-logo.svg"
+                  alt="ES"
+                  width={84}
+                  height={32}
+                  className="h-7 w-auto text-foreground"
+                />
+              </div>
+              <p className="mx-auto mt-6 max-w-xl font-mono text-xs uppercase tracking-[0.12em] text-muted">
+                No. 23 in the U.S. / Glass Magazine Top 50 Glaziers
+              </p>
+            </div>
           </div>
 
           <div className="relative z-10 grid w-full gap-4 px-6 md:grid-cols-2 md:px-12 lg:px-20">
@@ -276,7 +326,7 @@ function SlidingProof({ projects }: { projects: Project[] }) {
             >
               <MediaFrame project={left} className="h-full w-full" priority />
               <span className="absolute bottom-5 left-5 rounded-full bg-white/72 px-4 py-2 text-sm font-medium text-neutral-950 backdrop-blur-md">
-                Preconstruction and high-rise façade scope
+                Kladding, glass, and high-rise façade scope
               </span>
             </div>
             <div
@@ -285,7 +335,7 @@ function SlidingProof({ projects }: { projects: Project[] }) {
             >
               <MediaFrame project={right} className="h-full w-full" />
               <span className="absolute bottom-5 left-5 rounded-full bg-white/72 px-4 py-2 text-sm font-medium text-neutral-950 backdrop-blur-md">
-                Curtain wall, storefront, and install sequencing
+                Curtain wall, storefront, and field execution
               </span>
             </div>
           </div>
@@ -293,9 +343,9 @@ function SlidingProof({ projects }: { projects: Project[] }) {
       </div>
       <div className="px-6 py-24 text-center md:px-12 lg:px-20">
         <p className="mx-auto max-w-5xl text-3xl leading-tight tracking-[-0.055em] text-muted md:text-5xl">
-          1CG is built for general contractors, architects, developers, and
-          owners who need a glazing partner that can plan the work, fabricate
-          cleanly, and install without losing the thread.
+          Ranked No. 23 on Glass Magazine&apos;s 2025 Top 50 Glaziers list, 1CG is
+          built for general contractors, architects, developers, and owners who
+          need Kladding, glass, fabrication, and installation to land cleanly.
         </p>
       </div>
     </section>
@@ -395,12 +445,14 @@ function ScrollRevealText({ text }: { text: string }) {
 }
 
 function PinnedExecutionStory({ projects }: { projects: Project[] }) {
-  const [sectionRef, scrollProgress] = useScrollProgress<HTMLElement>(2);
-  const center = projectByName(projects, "Cabarrus County Courthouse");
+  const scrollScreens = 5;
+  const [sectionRef, scrollProgress] = useScrollProgress<HTMLElement>(scrollScreens);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoDuration, setVideoDuration] = useState(0);
   const sideFrames = [
-    projectByName(projects, "Florence County Judicial Center"),
-    projectByName(projects, "UNC Charlotte University Recreation"),
-    projectByName(projects, "Emory Health Sciences Research"),
+    projectByName(projects, "110 East"),
+    projectByName(projects, "The Refinery"),
+    projectByName(projects, "Moxy Hotel"),
     projectByName(projects, "Charlotte Convention Center"),
   ];
 
@@ -411,8 +463,18 @@ function PinnedExecutionStory({ projects }: { projects: Project[] }) {
   const borderRadius = imageProgress * 22;
   const gap = imageProgress * 16;
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !videoDuration) return;
+
+    const targetTime = Math.min(videoDuration - 0.04, scrollProgress * videoDuration);
+    if (Math.abs(video.currentTime - targetTime) > 0.035 && !video.seeking) {
+      video.currentTime = targetTime;
+    }
+  }, [scrollProgress, videoDuration]);
+
   return (
-    <section ref={sectionRef} className="relative bg-neutral-950 text-white">
+    <section ref={sectionRef} className="relative bg-background text-foreground">
       <div className="sticky top-0 h-screen overflow-hidden">
         <div className="flex h-full w-full items-center justify-center">
           <div className="relative flex h-full w-full items-stretch justify-center" style={{ gap, padding: imageProgress * 16 }}>
@@ -433,17 +495,23 @@ function PinnedExecutionStory({ projects }: { projects: Project[] }) {
             </div>
 
             <div className="relative flex-none overflow-hidden" style={{ width: `${centerWidth}%`, height: "100%", borderRadius }}>
-              <FadeImage
-                src={center.image}
-                alt={center.name}
-                fill
-                sizes="100vw"
-                className="object-cover"
+              <video
+                ref={videoRef}
+                src={experimentalTourVideo}
+                className="ai-photo-video absolute inset-0 h-full w-full object-cover"
+                muted
+                playsInline
+                preload="auto"
+                onLoadedMetadata={(event) => {
+                  setVideoDuration(event.currentTarget.duration);
+                  event.currentTarget.pause();
+                  event.currentTarget.currentTime = 0;
+                }}
               />
-              <div className="absolute inset-0 bg-black/48" />
+              <div className="absolute inset-0 bg-white/12" />
               <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
-                <h2 className="max-w-4xl text-5xl font-semibold leading-[0.9] tracking-[-0.075em] md:text-7xl lg:text-8xl">
-                  {["Preconstruction", "meets", "fieldwork."].map((word, index) => {
+                <h2 className="max-w-5xl text-5xl font-semibold leading-[0.9] tracking-[-0.075em] text-white md:text-7xl lg:text-8xl">
+                  {["Experimental", "project", "tour."].map((word, index) => {
                     const start = index * 0.07;
                     const progress = Math.max(0, Math.min(1, (scrollProgress - start) / 0.08));
                     return (
@@ -457,11 +525,19 @@ function PinnedExecutionStory({ projects }: { projects: Project[] }) {
                         }}
                       >
                         {word}
-                        {index === 1 ? <br /> : null}
+                        {index === 1 ? <br /> : index < 2 ? " " : null}
                       </span>
                     );
                   })}
                 </h2>
+              </div>
+              <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-between gap-3">
+                <span className="rounded-full bg-white/82 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-950 backdrop-blur-md">
+                  One-shot walkthrough
+                </span>
+                <span className="rounded-full bg-white/82 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-950 backdrop-blur-md">
+                  Scroll controls the cut
+                </span>
               </div>
             </div>
 
@@ -483,7 +559,7 @@ function PinnedExecutionStory({ projects }: { projects: Project[] }) {
           </div>
         </div>
       </div>
-      <div className="h-[200vh]" />
+      <div style={{ height: `${scrollScreens * 100}vh` }} />
     </section>
   );
 }
@@ -707,6 +783,7 @@ export function ScrollShowcase({ projects }: { projects: Project[] }) {
       <HorizontalProjectGallery projects={projects} />
       <ServiceCollection />
       <StatsAndVideo />
+      <RealLocationsMap />
       <FinalStatement />
     </>
   );

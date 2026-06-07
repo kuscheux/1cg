@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/site-shell";
+import { BlurWord } from "@/components/blur-word";
 import { ScrollShowcase } from "@/components/landing/scroll-showcase";
 import { projects } from "@/data/projects";
 
@@ -26,7 +27,9 @@ function OriginalMonochromeHero() {
           </div>
           <h1 className="max-w-[1280px] text-[clamp(3.25rem,7.55vw,8.3rem)] font-semibold leading-[0.88] tracking-[-0.065em] text-white">
             <span className="block">Glass systems,</span>
-            <span className="block">built to coordinate.</span>
+            <span className="block">
+              built to <BlurWord />.
+            </span>
           </h1>
           <p className="mt-10 max-w-2xl text-xl leading-8 text-white/64">
             1CG delivers curtain wall, storefront, window wall, interior glass,
@@ -35,16 +38,22 @@ function OriginalMonochromeHero() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link
-              href="/projects"
+              href="/facility"
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition hover:bg-white/90"
             >
-              View Projects <ArrowRight size={16} />
+              Tour Our New Facility <ArrowRight size={16} />
             </Link>
             <Link
               href="/contact"
               className="inline-flex items-center gap-2 rounded-full border border-white/18 px-6 py-3 text-sm font-medium text-white/84 transition hover:border-white/35 hover:text-white"
             >
               Start a Project <ArrowRight size={16} />
+            </Link>
+            <Link
+              href="/virtual-aerial-tour"
+              className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white/66 transition hover:text-white"
+            >
+              Virtual Aerial Tour <ArrowRight size={16} />
             </Link>
           </div>
         </div>
